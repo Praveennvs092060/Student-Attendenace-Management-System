@@ -1,0 +1,21 @@
+CREATE DATABASE IF NOT EXISTS student_management_db
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE student_management_db;
+
+CREATE TABLE IF NOT EXISTS students (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(120) NOT NULL,
+  roll_number VARCHAR(30) NOT NULL,
+  email VARCHAR(160) NOT NULL,
+  phone VARCHAR(20) NOT NULL,
+  course VARCHAR(100) NOT NULL,
+  year VARCHAR(50) NOT NULL,
+  gender VARCHAR(30) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_students_roll_number (roll_number),
+  UNIQUE KEY uq_students_email (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
