@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Management REST API — Week 3 Console</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #141a2a;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --indigo: #6366f1;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.14), transparent 40%), var(--bg);
+      color: var(--text);
+    }
+    .container { max-width: 1240px; margin: 0 auto; }
+    .header {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 16px; margin-bottom: 22px;
+      padding-bottom: 18px; border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0; font-size: 1.55rem; }
+    .sub { margin: 4px 0 0; font-size: 0.88rem; color: var(--muted); }
+    .health-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 14px; border-radius: 99px;
+      background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.3);
+      color: var(--emerald); font-size: 0.84rem; font-weight: 600;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); }
+    .endpoints {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px;
+    }
+    .ep {
+      font-family: ui-monospace, Menlo, monospace; font-size: 0.78rem;
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 6px 10px; border-radius: 8px; color: #cbd5e1;
+    }
+    .m-post { color: var(--emerald); font-weight: 700; }
+    .m-get { color: #818cf8; font-weight: 700; }
+    .m-put { color: var(--amber); font-weight: 700; }
+    .m-del { color: var(--rose); font-weight: 700; }
+
+    .grid { display: grid; grid-template-columns: 390px 1fr; gap: 20px; align-items: start; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px;
+    }
+    .card h2 { margin: 0 0 14px; font-size: 1.08rem; }
+    .form-grid { display: grid; gap: 10px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { font-size: 0.78rem; color: var(--muted); display: block; margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 9px 11px; border-radius: 8px;
+      border: 1px solid var(--border); background: #0b0f19; color: var(--text);
+      font-size: 0.86rem; outline: none;
+    }
+    .actions { display: flex; gap: 8px; margin-top: 8px; }
+    button {
+      padding: 9px 14px; border-radius: 8px; border: 1px solid transparent;
+      font-weight: 600; font-size: 0.84rem; cursor: pointer;
+    }
+    .btn-primary { background: var(--indigo); color: #fff; }
+    .btn-ghost { background: rgba(255,255,255,0.06); border-color: var(--border); color: var(--muted); }
+    .btn-sm { padding: 5px 9px; font-size: 0.76rem; }
+    .btn-danger { background: rgba(244, 63, 94, 0.16); color: var(--rose); border-color: rgba(244, 63, 94, 0.3); }
+
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; }
+    .badge {
+      font-family: ui-monospace, Menlo, monospace; font-size: 0.76rem;
+      background: rgba(255,255,255,0.06); padding: 2px 7px; border-radius: 6px;
+    }
+    .response-card { margin-top: 20px; }
+    .resp-meta {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px; font-family: ui-monospace, Menlo, monospace; font-size: 0.82rem;
+    }
+    .status-ok { color: var(--emerald); font-weight: 700; }
+    pre {
+      margin: 0; padding: 14px; border-radius: 10px;
+      background: #0b0f19; border: 1px solid var(--border);
+      color: #cbd5e1; font-size: 0.8rem; overflow-x: auto; max-height: 260px;
+    }
+    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <h1>Student Management REST API (Week 3)</h1>
+        <p class="sub">Node.js + Express.js + MySQL (`student_management_db.students`)</p>
+      </div>
+      <div class="health-pill" id="healthBadge">
+        <span class="dot"></span>
+        <span>Checking MySQL...</span>
+      </div>
+    </header>
+
+    <div class="endpoints">
+      <span class="ep"><span class="m-get">GET</span> /api/health</span>
+      <span class="ep"><span class="m-post">POST</span> /api/students</span>
+      <span class="ep"><span class="m-get">GET</span> /api/students</span>
+      <span class="ep"><span class="m-get">GET</span> /api/students/:id</span>
+      <span class="ep"><span class="m-put">PUT</span> /api/students/:id</span>
+      <span class="ep"><span class="m-del">DELETE</span> /api/students/:id</span>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <h2 id="formTitle">Register Student (POST /api/students)</h2>
+        <form id="apiForm" class="form-grid">
+          <input type="hidden" id="editId" />
+          <div>
+            <label for="name">Full Name</label>
+            <input id="name" required placeholder="e.g. Aarav Sharma" />
+          </div>
+          <div class="row-2">
+            <div>
+              <label for="roll_number">Roll Number</label>
+              <input id="roll_number" required placeholder="e.g. CS-101" />
+            </div>
+            <div>
+              <label for="phone">Phone (10 digits)</label>
+              <input id="phone" required placeholder="9876543210" />
+            </div>
+          </div>
+          <div>
+            <label for="email">Email Address</label>
+            <input id="email" type="email" required placeholder="aarav@university.edu" />
+          </div>
+          <div>
+            <label for="course">Course / Department</label>
+            <select id="course">
+              <option>B.Tech Computer Science</option>
+              <option>B.Tech Electronics</option>
+              <option>B.Sc Data Science</option>
+              <option>BCA Applications</option>
+            </select>
+          </div>
+          <div class="row-2">
+            <div>
+              <label for="year">Year / Semester</label>
+              <select id="year">
+                <option>1st Year / Sem 1-2</option>
+                <option>2nd Year / Sem 3-4</option>
+                <option>3rd Year / Sem 5-6</option>
+                <option>4th Year / Sem 7-8</option>
+              </select>
+            </div>
+            <div>
+              <label for="gender">Gender</label>
+              <select id="gender">
+                <option>Male</option>
+                <option>Female</option>
+                <option>Non-binary</option>
+              </select>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn-primary" id="submitBtn">Send POST Request</button>
+            <button type="button" class="btn-ghost" id="resetBtn">Reset</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="toolbar">
+          <h2 style="margin:0;">MySQL Records (GET /api/students)</h2>
+          <div style="display:flex; gap:8px;">
+            <input id="searchBox" placeholder="Search ?search=..." style="width:200px;" />
+            <button type="button" class="btn-ghost" id="refreshBtn">Refresh</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Roll No</th>
+              <th>Name</th>
+              <th>Course</th>
+              <th>Email</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </section>
+    </div>
+
+    <section class="card response-card">
+      <div class="resp-meta">
+        <span id="respEndpoint">GET /api/health</span>
+        <span class="status-ok" id="respStatus">200 OK</span>
+      </div>
+      <pre id="respJson">{}</pre>
+    </section>
+  </div>
+
+  <script>
+    const healthBadge = document.getElementById('healthBadge');
+    const respEndpoint = document.getElementById('respEndpoint');
+    const respStatus = document.getElementById('respStatus');
+    const respJson = document.getElementById('respJson');
+    const tableBody = document.getElementById('tableBody');
+    const form = document.getElementById('apiForm');
+    const editId = document.getElementById('editId');
+    const formTitle = document.getElementById('formTitle');
+    const submitBtn = document.getElementById('submitBtn');
+    const searchBox = document.getElementById('searchBox');
+
+    function showResponse(method, path, status, payload) {
+      respEndpoint.textContent = `${method} ${path}`;
+      respStatus.textContent = `HTTP ${status}`;
+      respJson.textContent = JSON.stringify(payload, null, 2);
+    }
+
+    async function checkHealth() {
+      const res = await fetch('/api/health');
+      const data = await res.json();
+      healthBadge.innerHTML = `<span class="dot"></span><span>MySQL: ${data.database} (${res.status})</span>`;
+      showResponse('GET', '/api/health', res.status, data);
+    }
+
+    async function loadStudents() {
+      const q = searchBox.value.trim();
+      const path = q ? `/api/students?search=${encodeURIComponent(q)}` : '/api/students';
+      const res = await fetch(path);
+      const data = await res.json();
+      showResponse('GET', path, res.status, data);
+
+      tableBody.innerHTML = '';
+      (data.data || []).forEach((s) => {
+        const tr = document.createElement('tr');
+
+        const tdId = document.createElement('td');
+        tdId.textContent = `#${s.id}`;
+
+        const tdRoll = document.createElement('td');
+        const badge = document.createElement('span');
+        badge.className = 'badge';
+        badge.textContent = s.roll_number;
+        tdRoll.appendChild(badge);
+
+        const tdName = document.createElement('td');
+        tdName.textContent = s.name;
+
+        const tdCourse = document.createElement('td');
+        tdCourse.textContent = s.course;
+
+        const tdEmail = document.createElement('td');
+        tdEmail.textContent = s.email;
+
+        const tdActions = document.createElement('td');
+        tdActions.style.display = 'flex';
+        tdActions.style.gap = '6px';
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'btn-ghost btn-sm edit-btn';
+        editBtn.textContent = 'Edit';
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn-danger btn-sm del-btn';
+        delBtn.textContent = 'Delete';
+
+        tdActions.append(editBtn, delBtn);
+        tr.append(tdId, tdRoll, tdName, tdCourse, tdEmail, tdActions);
+
+        editBtn.addEventListener('click', () => {
+          editId.value = s.id;
+          document.getElementById('name').value = s.name;
+          document.getElementById('roll_number').value = s.roll_number;
+          document.getElementById('phone').value = s.phone;
+          document.getElementById('email').value = s.email;
+          document.getElementById('course').value = s.course;
+          document.getElementById('year').value = s.year;
+          document.getElementById('gender').value = s.gender;
+          formTitle.textContent = `Update Student (PUT /api/students/${s.id})`;
+          submitBtn.textContent = 'Send PUT Request';
+        });
+        delBtn.addEventListener('click', async () => {
+          const delRes = await fetch(`/api/students/${s.id}`, { method: 'DELETE' });
+          const delData = await delRes.json();
+          await loadStudents();
+          showResponse('DELETE', `/api/students/${s.id}`, delRes.status, delData);
+        });
+        tableBody.appendChild(tr);
+      });
+    }
+
+    function resetForm() {
+      form.reset();
+      editId.value = '';
+      formTitle.textContent = 'Register Student (POST /api/students)';
+      submitBtn.textContent = 'Send POST Request';
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = editId.value;
+      const body = {
+        name: document.getElementById('name').value,
+        roll_number: document.getElementById('roll_number').value,
+        phone: document.getElementById('phone').value,
+        email: document.getElementById('email').value,
+        course: document.getElementById('course').value,
+        year: document.getElementById('year').value,
+        gender: document.getElementById('gender').value,
+      };
+      const method = id ? 'PUT' : 'POST';
+      const path = id ? `/api/students/${id}` : '/api/students';
+      const res = await fetch(path, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        resetForm();
+        await loadStudents();
+      }
+      showResponse(method, path, res.status, data);
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', resetForm);
+    document.getElementById('refreshBtn').addEventListener('click', loadStudents);
+    searchBox.addEventListener('input', loadStudents);
+
+    (async () => {
+      await checkHealth();
+      await loadStudents();
+    })();
+  </script>
+</body>
+</html>

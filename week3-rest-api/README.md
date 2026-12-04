@@ -1,17 +1,30 @@
 # Student Management REST API (Week 3)
 
-A RESTful backend API for student registration and management built with **Node.js**, **Express.js**, and **MySQL** (`mysql2/promise`).
+A RESTful backend API for student registration and management built with **Node.js**, **Express.js**, and **MySQL** (`mysql2/promise`), plus an interactive built-in API Console at `/`.
+
+## Screenshots
+
+### Interactive API Console & MySQL Records (`POST /api/students` & `GET /api/students`)
+![API Console](screenshots/api-console-post.png)
+
+### Live Students JSON Response (`GET /api/students`)
+![GET Students JSON](screenshots/api-students-json.png)
+
+### MySQL Health Check (`GET /api/health`)
+![Health Check JSON](screenshots/api-health-json.png)
 
 ## Project Structure
 
 - `src/server.js` — Application entry point; initializes MySQL schema and starts Express server
-- `src/app.js` — Express middleware, health check (`/api/health`), and error handling
+- `src/app.js` — Express middleware, static API console (`/`), health check (`/api/health`), and error handling
 - `src/config/db.js` — MySQL connection pool and automatic database/table bootstrap
 - `src/routes/studentRoutes.js` — CRUD routes for `/api/students`
 - `src/controllers/studentController.js` — Request handlers for register, retrieve, update, and delete
 - `src/utils/validation.js` — Input validation for student payloads
+- `public/index.html` — Built-in REST API Test Console
 - `schema.sql` — Standalone MySQL DDL script (`student_management_db.students`)
 - `postman/Student_Management_API.postman_collection.json` — Ready-to-import Postman collection
+- `screenshots/` — Screenshots of the live API Console, MySQL records, and JSON endpoints
 
 ## Setup
 
@@ -24,7 +37,7 @@ A RESTful backend API for student registration and management built with **Node.
    ```bash
    npm start
    ```
-   On startup, the server automatically creates `student_management_db` and the `students` table if they do not exist, and pings MySQL to confirm connectivity.
+   Open `http://127.0.0.1:5000/` for the interactive API console, or test endpoints directly via Postman.
 
 ## API Endpoints
 
