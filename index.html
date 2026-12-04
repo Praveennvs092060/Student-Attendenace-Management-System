@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AttendFlow — Simple Attendance Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4" />
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">AttendFlow</span>
+          <span class="brand-sub">Attendance Manager</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Main Navigation">
+        <button class="nav-item active" data-tab="dashboard" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="9" rx="1" />
+            <rect x="14" y="3" width="7" height="5" rx="1" />
+            <rect x="14" y="12" width="7" height="9" rx="1" />
+            <rect x="3" y="16" width="7" height="5" rx="1" />
+          </svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button class="nav-item" data-tab="register" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+            <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+            <path d="m9 14 2 2 4-4" />
+          </svg>
+          <span>Attendance Register</span>
+        </button>
+
+        <button class="nav-item" data-tab="students" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+          <span>Students Directory</span>
+        </button>
+
+        <button class="nav-item" data-tab="reports" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+            <polyline points="10 9 9 9 8 9" />
+          </svg>
+          <span>History &amp; Reports</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="storage-badge">
+          <span class="status-dot"></span>
+          <span>LocalStorage Synced</span>
+        </div>
+        <p class="footer-note">Data is saved automatically in your browser.</p>
+      </div>
+    </aside>
+
+    <!-- Mobile Overlay -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Main Workspace -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <div>
+            <h1 class="page-title" id="pageTitle">Dashboard</h1>
+            <p class="page-subtitle" id="pageSubtitle">Daily attendance overview and quick actions</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="date-chip">
+            <label for="globalDateInput" class="sr-only">Active Date</label>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            <input type="date" id="globalDateInput" class="date-input" />
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- DASHBOARD VIEW -->
+        <section id="view-dashboard" class="tab-view active" aria-labelledby="pageTitle">
+          <div class="stats-grid">
+            <article class="stat-card">
+              <div class="stat-header">
+                <span class="stat-label">Total Students</span>
+                <span class="stat-icon icon-indigo">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                  </svg>
+                </span>
+              </div>
+              <div class="stat-value" id="statTotalStudents">0</div>
+              <div class="stat-meta" id="statClassCount">Across 0 classes</div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-header">
+                <span class="stat-label">Present</span>
+                <span class="stat-icon icon-emerald">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                </span>
+              </div>
+              <div class="stat-value text-emerald" id="statPresent">0</div>
+              <div class="stat-meta" id="statPresentDate">For selected date</div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-header">
+                <span class="stat-label">Absent</span>
+                <span class="stat-icon icon-rose">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
+                </span>
+              </div>
+              <div class="stat-value text-rose" id="statAbsent">0</div>
+              <div class="stat-meta" id="statLateNote">0 late</div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-header">
+                <span class="stat-label">Attendance Rate</span>
+                <span class="stat-icon icon-amber">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                  </svg>
+                </span>
+              </div>
+              <div class="stat-value" id="statRate">0%</div>
+              <div class="stat-meta" id="statMarkedMeta">0 of 0 marked</div>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <!-- Circular Progress & Breakdown -->
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Daily Attendance Breakdown</h2>
+                  <p class="card-subtitle" id="breakdownDateLabel">Summary for selected date</p>
+                </div>
+              </div>
+              <div class="breakdown-body">
+                <div class="ring-container">
+                  <svg class="progress-ring" width="160" height="160" viewBox="0 0 160 160">
+                    <circle class="ring-bg" cx="80" cy="80" r="66" />
+                    <circle class="ring-fill" id="attendanceRing" cx="80" cy="80" r="66" />
+                  </svg>
+                  <div class="ring-center">
+                    <span class="ring-percent" id="ringPercent">0%</span>
+                    <span class="ring-label">Attendance</span>
+                  </div>
+                </div>
+
+                <div class="breakdown-bars">
+                  <div class="bar-item">
+                    <div class="bar-label-row">
+                      <span><span class="dot dot-emerald"></span> Present</span>
+                      <strong id="barPresentCount">0</strong>
+                    </div>
+                    <div class="bar-track"><div class="bar-fill fill-emerald" id="barPresentFill"></div></div>
+                  </div>
+                  <div class="bar-item">
+                    <div class="bar-label-row">
+                      <span><span class="dot dot-amber"></span> Late</span>
+                      <strong id="barLateCount">0</strong>
+                    </div>
+                    <div class="bar-track"><div class="bar-fill fill-amber" id="barLateFill"></div></div>
+                  </div>
+                  <div class="bar-item">
+                    <div class="bar-label-row">
+                      <span><span class="dot dot-rose"></span> Absent</span>
+                      <strong id="barAbsentCount">0</strong>
+                    </div>
+                    <div class="bar-track"><div class="bar-fill fill-rose" id="barAbsentFill"></div></div>
+                  </div>
+                  <div class="bar-item">
+                    <div class="bar-label-row">
+                      <span><span class="dot dot-muted"></span> Unmarked</span>
+                      <strong id="barUnmarkedCount">0</strong>
+                    </div>
+                    <div class="bar-track"><div class="bar-fill fill-muted" id="barUnmarkedFill"></div></div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Quick Actions -->
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Quick Actions</h2>
+                  <p class="card-subtitle">Jump right into common tasks</p>
+                </div>
+              </div>
+              <div class="quick-actions">
+                <button class="action-tile" id="quickTakeAttendance" type="button">
+                  <span class="action-icon icon-indigo">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M9 11l3 3L22 4" />
+                      <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                    </svg>
+                  </span>
+                  <div class="action-info">
+                    <strong>Take Attendance</strong>
+                    <span>Mark present, late, or absent for today</span>
+                  </div>
+                </button>
+
+                <button class="action-tile" id="quickAddStudent" type="button">
+                  <span class="action-icon icon-emerald">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                      <circle cx="8.5" cy="7" r="4" />
+                      <line x1="20" y1="8" x2="20" y2="14" />
+                      <line x1="23" y1="11" x2="17" y2="11" />
+                    </svg>
+                  </span>
+                  <div class="action-info">
+                    <strong>Add New Student</strong>
+                    <span>Register a student to the directory</span>
+                  </div>
+                </button>
+
+                <button class="action-tile" id="quickExportCsv" type="button">
+                  <span class="action-icon icon-amber">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="7 10 12 15 17 10" />
+                      <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                  </span>
+                  <div class="action-info">
+                    <strong>Export Attendance CSV</strong>
+                    <span>Download full attendance logs as spreadsheet</span>
+                  </div>
+                </button>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- ATTENDANCE REGISTER VIEW -->
+        <section id="view-register" class="tab-view">
+          <div class="card">
+            <div class="toolbar">
+              <div class="toolbar-filters">
+                <div class="search-box">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                  <input type="text" id="registerSearch" placeholder="Search by name or roll ID..." />
+                </div>
+
+                <select id="registerClassFilter" class="select-input" aria-label="Filter by class">
+                  <option value="all">All Classes</option>
+                </select>
+              </div>
+
+              <div class="toolbar-actions">
+                <button class="btn btn-outline-emerald" id="markAllPresentBtn" type="button">Mark All Present</button>
+                <button class="btn btn-outline-rose" id="markAllAbsentBtn" type="button">Mark All Absent</button>
+                <button class="btn btn-primary" id="saveAttendanceBtn" type="button">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                    <polyline points="17 21 17 13 7 13 7 21" />
+                    <polyline points="7 3 7 8 15 8" />
+                  </svg>
+                  Save Attendance
+                </button>
+              </div>
+            </div>
+
+            <div class="register-summary-strip" id="registerSummaryStrip">
+              <span>Showing <strong id="regVisibleCount">0</strong> students</span>
+              <span class="unsaved-pill hidden" id="unsavedIndicator">Unsaved changes</span>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Roll ID</th>
+                    <th>Student</th>
+                    <th>Class / Grade</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="registerTableBody"></tbody>
+              </table>
+            </div>
+            <div class="empty-state hidden" id="registerEmptyState">
+              <p>No matching students found. Add students in the directory first.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- STUDENTS DIRECTORY VIEW -->
+        <section id="view-students" class="tab-view">
+          <div class="students-layout">
+            <!-- Add / Edit Student Form -->
+            <section class="card form-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title" id="studentFormTitle">Add Student</h2>
+                  <p class="card-subtitle">Enter student details below</p>
+                </div>
+              </div>
+              <form id="studentForm" class="stack-form">
+                <input type="hidden" id="editingStudentId" />
+                <div class="form-group">
+                  <label for="studentName">Full Name <span class="req">*</span></label>
+                  <input type="text" id="studentName" required placeholder="e.g. Aarav Sharma" />
+                </div>
+                <div class="form-group">
+                  <label for="studentRoll">Roll Number / ID <span class="req">*</span></label>
+                  <input type="text" id="studentRoll" required placeholder="e.g. CS-101" />
+                </div>
+                <div class="form-group">
+                  <label for="studentClass">Class / Grade <span class="req">*</span></label>
+                  <input type="text" id="studentClass" required placeholder="e.g. Grade 10-A" />
+                </div>
+                <div class="form-group">
+                  <label for="studentEmail">Email Address</label>
+                  <input type="email" id="studentEmail" placeholder="e.g. aarav@school.edu" />
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary" id="studentSubmitBtn">Add Student</button>
+                  <button type="button" class="btn btn-ghost hidden" id="cancelEditBtn">Cancel</button>
+                </div>
+              </form>
+            </section>
+
+            <!-- Student List -->
+            <section class="card">
+              <div class="toolbar">
+                <div class="toolbar-filters">
+                  <div class="search-box">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="11" cy="11" r="8" />
+                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <input type="text" id="studentsSearch" placeholder="Search directory..." />
+                  </div>
+                </div>
+                <div class="toolbar-actions">
+                  <span class="count-badge" id="directoryCountBadge">0 students</span>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Roll ID</th>
+                      <th>Name</th>
+                      <th>Class</th>
+                      <th>Email</th>
+                      <th class="text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="studentsTableBody"></tbody>
+                </table>
+              </div>
+              <div class="empty-state hidden" id="studentsEmptyState">
+                <p>No students in the directory yet.</p>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- HISTORY & REPORTS VIEW -->
+        <section id="view-reports" class="tab-view">
+          <div class="card">
+            <div class="toolbar">
+              <div class="toolbar-filters">
+                <div class="search-box">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                  <input type="text" id="reportsSearch" placeholder="Filter by student or roll ID..." />
+                </div>
+
+                <div class="date-range-group">
+                  <label for="reportStartDate">From</label>
+                  <input type="date" id="reportStartDate" class="date-input-sm" />
+                  <label for="reportEndDate">To</label>
+                  <input type="date" id="reportEndDate" class="date-input-sm" />
+                </div>
+
+                <select id="reportStatusFilter" class="select-input" aria-label="Filter by status">
+                  <option value="all">All Statuses</option>
+                  <option value="present">Present</option>
+                  <option value="late">Late</option>
+                  <option value="absent">Absent</option>
+                </select>
+              </div>
+
+              <div class="toolbar-actions">
+                <button class="btn btn-primary" id="exportCsvBtn" type="button">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  Export CSV
+                </button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Roll ID</th>
+                    <th>Student Name</th>
+                    <th>Class</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="reportsTableBody"></tbody>
+              </table>
+            </div>
+            <div class="empty-state hidden" id="reportsEmptyState">
+              <p>No attendance records match your filters.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <h3 class="modal-title" id="confirmTitle">Confirm Action</h3>
+      <p class="modal-message" id="confirmMessage">Are you sure?</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="confirmCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmProceedBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
