@@ -1,80 +1,57 @@
-# Student Attendance & Management System
+# ScholarSync — Full Stack Student & Attendance Management System (Weeks 1–4)
 
-A progressive full-stack **Student Registration & Attendance Management** project containing:
+A progressive full-stack **Student Registration, Attendance & Management System** combining all four weekly internship projects:
 
-1. **Simple Attendance Website (Root — HTML5, CSS3, Vanilla JS)**  
-   Live on GitHub Pages: https://praveennvs092060.github.io/Student-Attendenace-Management-System/
-2. **Week 2 — Student Registration & Management App (React.js + Vite)** → [`week2-react-app/`](week2-react-app/)
-3. **Week 3 — Student Management REST API (Node.js, Express.js, MySQL)** → [`week3-rest-api/`](week3-rest-api/)
+- **Live Website (GitHub Pages — Upgraded for Week 4):** https://praveennvs092060.github.io/Student-Attendenace-Management-System/
+- **GitHub Repository (All Weeks 1–4):** https://github.com/Praveennvs092060/Student-Attendenace-Management-System
+- **Week 4 Dedicated Repository:** https://github.com/Praveennvs092060/-Full-Stack-Student-Management-System
 
 ---
 
 ## Repository Structure
 
-```text
-├── index.html                  # Simple Attendance Management SPA
-├── styles.css                  # Responsive dark-mode glassmorphic UI
-├── app.js                      # Client-side state, LocalStorage sync, CSV export
-├── screenshots/                # Screenshots of the web interface
-├── week2-react-app/            # Week 2: React.js Student Registration & Attendance App
-│   ├── src/
-│   │   ├── components/         # Modular React components (Form, List, DetailModal, Register, Reports, Dashboard)
-│   │   ├── utils/              # Validation, storage, and date helpers
-│   │   └── data/               # Sample seed data
-│   ├── package.json
-│   └── vite.config.js
-└── week3-rest-api/             # Week 3: Node.js + Express + MySQL REST API
-    ├── src/
-    │   ├── config/db.js        # MySQL connection pool & schema bootstrap
-    │   ├── controllers/        # Register, Retrieve, Update, Delete handlers
-    │   ├── routes/             # /api/students router
-    │   ├── utils/validation.js # Payload validation
-    │   ├── app.js              # Express setup & /api/health
-    │   └── server.js           # Server entry point
-    ├── postman/                # Postman v2.1 collection for API testing
-    ├── schema.sql              # MySQL database & students table DDL
-    ├── .env.example
-    └── package.json
-```
+| Week | Project | Location |
+| --- | --- | --- |
+| **Week 1** | Simple Attendance Management Website (HTML5, CSS3, JS) | [`week1-simple-attendance/`](week1-simple-attendance/) |
+| **Week 2** | Student Registration & Attendance App (React.js + Vite) | [`week2-react-app/`](week2-react-app/) |
+| **Week 3** | Student Management REST API (Node.js, Express.js, MySQL) | [`week3-rest-api/`](week3-rest-api/) |
+| **Week 4** | **ScholarSync — Full Stack Student & Attendance System (React + Express + MySQL)** | [`week4-fullstack-app/`](week4-fullstack-app/) |
+| **Live Root** | Built Week 4 React App served on GitHub Pages (`index.html`, `assets/`) | [`index.html`](index.html) |
 
 ---
 
-## Screenshots (Web UI)
+## Week 4 Screenshots (Live Full-Stack MySQL App)
 
-### Dashboard
-![Dashboard](screenshots/dashboard.png)
+### 1. Students Directory & Live MySQL Analytics
+![Week 4 Students Directory](screenshots/week4/dashboard.png)
 
-### Attendance Register
-![Attendance Register](screenshots/attendance-register.png)
+### 2. Daily Attendance Register (MySQL Bulk Upsert)
+![Week 4 Attendance Register](screenshots/week4/attendance-register.png)
 
-### Students Directory
-![Students Directory](screenshots/students-directory.png)
-
-### History & Reports
-![History & Reports](screenshots/history-reports.png)
+### 3. Attendance Reports & Rate Analytics
+![Week 4 Attendance Reports](screenshots/week4/attendance-reports.png)
 
 ---
 
-## Quick Start
+## Quick Start — Week 4 Full Stack (`week4-fullstack-app/`)
 
-### 1. Simple Website (Root)
-Open `index.html` directly in a browser, or run:
-```bash
-python -m http.server 8765
-```
-
-### 2. Week 2 — React.js App (`week2-react-app/`)
-```bash
-cd week2-react-app
-npm install
-npm run dev
-```
-
-### 3. Week 3 — Node.js + Express + MySQL REST API (`week3-rest-api/`)
-```bash
-cd week3-rest-api
-cp .env.example .env
-npm install
-npm start
-```
-Then import `week3-rest-api/postman/Student_Management_API.postman_collection.json` into Postman to test all `/api/students` CRUD endpoints and `/api/health`.
+1. **Install dependencies:**
+   ```bash
+   cd week4-fullstack-app
+   npm run install:all
+   ```
+2. **Configure & seed MySQL (`scholarsync_sms_db`):**
+   ```bash
+   cp server/.env.example server/.env
+   npm run db:init
+   ```
+3. **Run full-stack app:**
+   ```bash
+   npm run build
+   npm start
+   ```
+   Open `http://localhost:5000` (API + React frontend) or run `npm run dev` for Vite (`http://localhost:5173`) + Express (`http://localhost:5000`).
+4. **Run automated tests:**
+   ```bash
+   npm test
+   ```
